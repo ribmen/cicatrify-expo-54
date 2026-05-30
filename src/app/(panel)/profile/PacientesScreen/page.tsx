@@ -47,14 +47,10 @@ export default function Profile() {
         pathname: `/profile/PacienteScreen/[id]`,
         params: {id: patientId}
       })
-  
-      console.log(patientId);
     }
 
   async function getUserId() {
       const { data: { user } } = await supabase.auth.getUser();
-  
-      console.log(user?.id);
       return user?.id;
     }
 
@@ -73,7 +69,7 @@ export default function Profile() {
       .eq('nurse_id', userId)
 
     if (error) {
-      console.log('Erro ao buscar pacientes: ', error.message);
+      console.error('Erro ao buscar pacientes: ', error.message);
     } else {
       setPatients(patients);
     }

@@ -28,7 +28,6 @@ export default function NovoPacienteCard() {
   async function getUserId() {
     const { data: { user } } = await supabase.auth.getUser();
 
-    console.log(user?.id);
     return user?.id;
   }
 
@@ -36,17 +35,13 @@ export default function NovoPacienteCard() {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
       .from('patients')
       .insert({ 
         name: name,
         birthdate: formatDateSupabase(birthdate),
         nurse_id: await getUserId()
       })
-
-    if (data) {
-      console.log(data);
-    }
 
     if (error) {
       Alert.alert('Error, ', error.code)
@@ -57,7 +52,6 @@ export default function NovoPacienteCard() {
     router.replace("/(panel)/profile/PacientesScreen/page");
     } catch (error) {
       setLoading(false);
-      console.log(error);
       router.replace("/(panel)/profile/PacientesScreen/page");
     }
     

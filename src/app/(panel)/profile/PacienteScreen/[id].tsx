@@ -42,11 +42,9 @@ export default function PatientScreen() {
       .single(); // Garante que retorna um único objeto, não um array
   
     if (error) {
-      console.log('Erro ao carregar dados de paciente: ', error.message);
+      console.error('Erro ao carregar dados de paciente: ', error.message);
       setRegions([]);
     } else if (patient) {
-      console.log(patient.name, patient.birthdate);
-      console.log("este é o paciente: ", patient);
       setPatientName(patient.name);
       setPatientBirthdate(patient.birthdate);
 
@@ -56,8 +54,6 @@ export default function PatientScreen() {
       }));
 
       setRegions(regions);
-      console.log("AS REGIOES: ", regions);
-      console.log('este é o id value: ', idValue)
     }
     setLoading(false);
   }
@@ -73,7 +69,6 @@ export default function PatientScreen() {
         pathname: '/profile/PacienteScreen/NovaRegiaoDo/[id]',
         params: {id: idValue}
       })
-      console.log("Clicado nova REGIAO")
     };
   
   function handlePressGenericCard(id: string, index: number) {

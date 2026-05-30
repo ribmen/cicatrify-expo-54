@@ -52,7 +52,6 @@ export default function ImagesOfPatient() {
     } else if (data) {
       const signedImages = await Promise.all(
         data.map(async (item) => {
-          console.log("fetching images...")
           const {data: signedUrlData } = await supabase
             .storage
             .from('cicatrify-images')
@@ -65,7 +64,6 @@ export default function ImagesOfPatient() {
         })
       );
       setImages(signedImages);
-      console.log("Imagem setada!");
     }
   }
 
@@ -101,9 +99,6 @@ function getFormattedDateTimeLocale() {
     const fileName = `${Date.now()}-${photo.fileName || 'image'}.jpg`;
     const filePath = photo.uri;
     const base64 = photo.base64;
-    const photoDate = getFormattedDateTimeLocale();
-    console.log("DATA DA FOTO: ", photoDate);
-    console.log(photo.uri);
 
     if (!base64) {
       Alert.alert('Erro', 'Não foi possível processar a imagem selecionada.');
@@ -150,7 +145,6 @@ function getFormattedDateTimeLocale() {
       console.error('Erro ao salvar no banco: ', insertError);
       removeUploadingImage(pendingImageId);
     } else {
-      console.log('Imagem salva com sucesso');
       fetchImages();
     }
   }
@@ -251,7 +245,6 @@ function getFormattedDateTimeLocale() {
 
   async function handleSaveComment(comment: string) {
     if (!openedImageId) return;
-    console.log("id da imagem com comentário: ", openedImageId);
 
     const { error } = await supabase
       .from('region_images')
@@ -262,7 +255,6 @@ function getFormattedDateTimeLocale() {
       Alert.alert("Erro", "Não foi possível salvar o comentário.");
       console.error("Erro ao atualizar comentário: ", error);
     } else {
-      console.log("teste de comentário: ", comment)
       Alert.alert("Sucesso", "Comentário salvo");
       await fetchImages();
       setOpenedImageId(null);

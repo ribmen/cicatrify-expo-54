@@ -28,15 +28,13 @@ export default function NovaRegiao() {
       .single();
     
     if (error) {
-      console.log('Erro ao carregar dados de paciente: ', error.message);
+      console.error('Erro ao carregar dados de paciente: ', error.message);
       return;
     } else if (patient) {
-      console.log(patient.name);
       setPatientName(patient.name);
       // Armazena as regiões existentes no estado
       setExistingRegions(patient.regions || []);
     }
-    console.log('Regiões chegadas:', existingRegions);
     setLoading(false);
   }
 
@@ -48,15 +46,11 @@ export default function NovaRegiao() {
     if (!region.trim()) return; // Não permite regiões vazias
     
     setLoading(true);
-    console.log("id do paciente: ", id)
 
     try {
       // Cria um novo array com as regiões existentes + a nova
       const updatedRegions = [...existingRegions, region.trim()];
     
-
-      console.log('Regiões antes:', existingRegions);
-      
       const { error } = await supabase
         .from('patients')
         .update({ regions: updatedRegions })
@@ -70,8 +64,6 @@ export default function NovaRegiao() {
       // Atualiza o estado local com as novas regiões
       setExistingRegions(updatedRegions);
       setRegion(''); // Limpa o input após adicionar
-      
-      console.log('Regiões atualizadas:', updatedRegions);
       
       router.back();
     } catch (error) {
