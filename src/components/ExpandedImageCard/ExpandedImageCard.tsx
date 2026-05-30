@@ -1,20 +1,23 @@
-import { 
-  Animated, 
-  Easing, 
+import {
   Alert,
-  KeyboardAvoidingView, 
-  Platform, 
-  StyleSheet, 
-  TouchableOpacity, 
-  TouchableWithoutFeedback, 
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
 } from "react-native";
-import { ImageSection } from "./ImageSection";
-import { DescriptionSection } from "./DescriptionSection";
-import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { BlurView } from 'expo-blur';
+import { Ionicons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
+
 import colors from "@/src/constants/colors";
 import { ImageItem } from "@/src/utils/image";
+import { DescriptionSection } from "./DescriptionSection";
+import { ImageSection } from "./ImageSection";
 
 interface ExpandedImageCardProps {
   image: ImageItem;
@@ -31,15 +34,20 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
 
   const getFormattedDate = (dateString: string) => {
     if (!dateString) return "Data não disponível";
+
     const date = new Date(dateString);
-    return date.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }) + ' às ' + date.toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    return (
+      date.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }) +
+      " às " +
+      date.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    );
   };
 
   useEffect(() => {
@@ -53,9 +61,9 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
       Animated.spring(scaleAnim, {
         toValue: 1,
         useNativeDriver: true,
-      })
+      }),
     ]).start();
-  }, []);
+  }, [fadeAnim, scaleAnim]);
 
   const handleClose = () => {
     Animated.parallel([
@@ -68,7 +76,7 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
         toValue: 0.9,
         duration: 200,
         useNativeDriver: true,
-      })
+      }),
     ]).start(() => {
       onClose();
     });
@@ -76,8 +84,7 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
 
   const handleSave = () => {
     onSaveComment(comment);
-    console.log("este foi o comentário: ", comment);
-  }
+  };
 
   const handleDelete = async () => {
     if (isDeleting) return;
@@ -95,7 +102,6 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
           style: "destructive",
           onPress: async () => {
             setIsDeleting(true);
-
             try {
               await onDelete();
             } finally {
@@ -108,64 +114,88 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
   };
 
   return (
-    <Animated.View style={[styles.overlay, {opacity: fadeAnim}]}>
+    <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
       <KeyboardAvoidingView
-        style={styles.keyboardContainer} // Usando o novo estilo de dimensionamento
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <TouchableWithoutFeedback onPress={handleClose}>
-      <BlurView intensity={10} tint="dark" style={StyleSheet.absoluteFill} />
-      </TouchableWithoutFeedback>
-      
-        <Animated.View style={[styles.container, { transform: [{scale: scaleAnim }] }]}>
-          <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-            <Ionicons name="close" size={24} color="red" />
-          </TouchableOpacity>
+          <BlurView intensity={10} tint="dark" style={StyleSheet.absoluteFill} />
+        </TouchableWithoutFeedback>
 
-          <ImageSection image={image.image_url} />
+        <ScrollView
+          style={styles.scrollContainer}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+            <Animated.View style={[styles.contentWrapper, { transform: [{ scale: scaleAnim }] }]}>
+            <View style={styles.container}>
+              <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+                <Ionicons name="close" size={24} color="red" />
+              </TouchableOpacity>
 
-          <DescriptionSection 
-            photoDate={getFormattedDate(image.created_at)}
-            comment={comment}
-            setComment={setComment}
-            onSave={handleSave}
-            onDelete={handleDelete}
-            isDeleting={isDeleting}
-          />
-        </Animated.View>
+              <ImageSection image={image.image_url} />
+
+              <DescriptionSection
+                photoDate={getFormattedDate(image.created_at)}
+                comment={comment}
+                setComment={setComment}
+                onSave={handleSave}
+                onDelete={handleDelete}
+                isDeleting={isDeleting}
+              />
+            </View>
+          </Animated.View>
+        </ScrollView>
       </KeyboardAvoidingView>
-      
-
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
   overlay: {
-    position: 'absolute',
-    top: -140, left: 0, right: 0, bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
     zIndex: 999,
   },
-  container: {
-    width: '100%', 
-    backgroundColor: colors.white,
-    borderRadius: 8,
-    padding: 0,
-    overflow: 'hidden',
-  },
   keyboardContainer: {
-    width: '90%',
+    flex: 1,
+    width: "100%",
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+  },
+  contentWrapper: {
+    width: "90%",
     maxWidth: 345,
   },
+  container: {
+    width: "100%",
+    backgroundColor: colors.white,
+    borderRadius: 8,
+    padding: 0,
+    overflow: "hidden",
+  },
   closeButton: {
-    position: 'absolute',
+    position: "absolute",
     top: 12,
     right: 12,
     zIndex: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
     borderRadius: 16,
     padding: 4,
   },

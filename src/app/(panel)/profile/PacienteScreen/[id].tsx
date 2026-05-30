@@ -4,9 +4,10 @@ import { PatientCard } from "@/src/components/PatientCard/Card";
 import PlusButton from "@/src/components/PlusButton/PlusButton";
 import { supabase } from "@/src/lib/supabase";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { FlatList, StatusBar, StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
 
 export default function PatientScreen() {
   type IndexedRegion = {
@@ -29,6 +30,7 @@ export default function PatientScreen() {
     setLoading(true);
   
     if (!id) {
+      setRegions([]);
       setLoading(false);
       return;
     }
@@ -41,13 +43,14 @@ export default function PatientScreen() {
   
     if (error) {
       console.log('Erro ao carregar dados de paciente: ', error.message);
+      setRegions([]);
     } else if (patient) {
       console.log(patient.name, patient.birthdate);
       console.log("este é o paciente: ", patient);
       setPatientName(patient.name);
       setPatientBirthdate(patient.birthdate);
 
-      const regions: { name: string; index: number}[] = patient.regions.map((region: string, index: number) => ({
+      const regions: { name: string; index: number}[] = (patient.regions ?? []).map((region: string, index: number) => ({
         name: region,
         index: index
       }));
@@ -59,9 +62,11 @@ export default function PatientScreen() {
     setLoading(false);
   }
 
-  useEffect(() => {
-    fetchUserPatients();
-  }, [])
+  useFocusEffect(
+    useCallback(() => {
+      fetchUserPatients();
+    }, [id])
+  );
 
   function handlePress() {
       router.push({
@@ -87,6 +92,11 @@ export default function PatientScreen() {
         <FlatList
           style={styles.patientsFlatList}
           data={regions}
+          ListEmptyComponent={
+            !loading ? (
+              <Text style={styles.emptyText}>Ainda não existem regiões cadastradas</Text>
+            ) : null
+          }
           renderItem={({ item, index }) => 
           <GenericCard 
             name={item.name} 
@@ -111,8 +121,8 @@ const styles = StyleSheet.create({
       display: 'flex',
       flexDirection: 'column',
       flex: 1,
-      marginTop: StatusBar.currentHeight || 0,
-      padding: 24
+      marginTop: 0,
+      padding: 0
     },
   
     patientsFlatList: {
@@ -120,5 +130,13 @@ const styles = StyleSheet.create({
       marginTop: 30,
       marginRight: 24,
       marginLeft: 24,
+    },
+
+    emptyText: {
+      textAlign: 'center',
+      marginTop: 24,
+      color: '#6B6B6B',
+      fontFamily: 'Ubuntu',
+      fontSize: 16,
     }
 })

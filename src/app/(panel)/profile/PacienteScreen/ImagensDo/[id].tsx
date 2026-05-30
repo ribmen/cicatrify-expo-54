@@ -1,5 +1,4 @@
 import * as ImagePicker from 'expo-image-picker'
-import * as FileSystem from 'expo-file-system';
 import { decode } from 'base64-arraybuffer';
 import GenericHeader from "@/src/components/GenericHeader";
 import GalleryCard from "@/src/components/ImagesCard/GalleryCard";
@@ -97,8 +96,68 @@ function getFormattedDateTimeLocale() {
 }
 
 
+  async function uploadSelectedImage(photo: ImagePicker.ImagePickerAsset) {
+    const pendingImageId = `pending-${Date.now()}`;
+    const fileName = `${Date.now()}-${photo.fileName || 'image'}.jpg`;
+    const filePath = photo.uri;
+    const base64 = photo.base64;
+    const photoDate = getFormattedDateTimeLocale();
+    console.log("DATA DA FOTO: ", photoDate);
+    console.log(photo.uri);
+
+    if (!base64) {
+      Alert.alert('Erro', 'Não foi possível processar a imagem selecionada.');
+      return;
+    }
+
+    addUploadingImage({
+      id: pendingImageId,
+      patient_id: String(id),
+      region: patientRegion,
+      nurse_id: nurseId,
+      created_at: new Date().toISOString(),
+      comment: '',
+      image_path: fileName,
+      image_url: filePath,
+      isUploading: true,
+    });
+
+    const { error: uploadError } = await supabase.storage
+      .from('cicatrify-images')
+      .upload(fileName, decode(base64), {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (uploadError) {
+      console.error('Erro ao fazer upload no storage: ', uploadError);
+      removeUploadingImage(pendingImageId);
+      return;
+    }
+
+    const { error: insertError } = await supabase
+      .from('region_images')
+      .insert([
+        {
+          patient_id: id,
+          region: patientRegion,
+          image_path: fileName,
+          nurse_id: nurseId,
+        },
+      ]);
+
+    if (insertError) {
+      console.error('Erro ao salvar no banco: ', insertError);
+      removeUploadingImage(pendingImageId);
+    } else {
+      console.log('Imagem salva com sucesso');
+      fetchImages();
+    }
+  }
+
+
   // abre a câmera e tira a foto e salva no supabase
-  async function handleNewPhoto() {
+  async function handleTakePhoto() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
       alert('Permissão de acesso à câmera negada');
@@ -112,62 +171,48 @@ function getFormattedDateTimeLocale() {
     })
 
     if (!result.canceled) {
-      const photo = result.assets[0];
-
-      const pendingImageId = `pending-${Date.now()}`;
-      const fileName = `${Date.now()}-${photo.fileName || 'image'}.jpg`;
-      const filePath = photo.uri;
-      const base64 = photo.base64;
-      const photoDate = getFormattedDateTimeLocale();
-      console.log("DATA DA FOTO: ", photoDate);
-      console.log(photo.uri);
-
-      addUploadingImage({
-        id: pendingImageId,
-        patient_id: String(id),
-        region: patientRegion,
-        nurse_id: nurseId,
-        created_at: new Date().toISOString(),
-        comment: '',
-        image_path: fileName,
-        image_url: filePath,
-        isUploading: true,
-      });
-
-      const { data, error: uploadError } = await supabase.storage
-        .from('cicatrify-images')
-        .upload(fileName, decode(base64!), {
-          contentType: 'image/jpeg',
-          upsert: true,
-        });
-
-        if (uploadError) {
-          console.error('Erro ao fazer upload no storage: ', uploadError);
-          removeUploadingImage(pendingImageId);
-          return
-        }
-
-
-        const { error: insertError } = await supabase
-          .from('region_images')
-          .insert([
-            {
-              patient_id: id,
-              region: patientRegion,
-              image_path: fileName,
-              nurse_id: nurseId
-              
-            },
-          ]);
-
-        if (insertError) {
-          console.error('Erro ao salvar no banco: ', insertError);
-          removeUploadingImage(pendingImageId);
-        } else {
-          console.log('Imagem salva com sucesso');
-          fetchImages();
-        }
+      await uploadSelectedImage(result.assets[0]);
     }
+  }
+
+  async function handlePickFromGallery() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permissão negada', 'Permissão de acesso à galeria negada.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: false,
+      quality: 0.01,
+      base64: true,
+    });
+
+    if (!result.canceled) {
+      await uploadSelectedImage(result.assets[0]);
+    }
+  }
+
+  function handleNewPhoto() {
+    Alert.alert('Adicionar imagem', 'Escolha a origem da imagem', [
+      {
+        text: 'Câmera',
+        onPress: () => {
+          void handleTakePhoto();
+        },
+      },
+      {
+        text: 'Galeria',
+        onPress: () => {
+          void handlePickFromGallery();
+        },
+      },
+      {
+        text: 'Cancelar',
+        style: 'cancel',
+      },
+    ]);
   }
 
   async function fetchPatientData() {
@@ -290,11 +335,11 @@ function getFormattedDateTimeLocale() {
 
 const styles = StyleSheet.create({
   container:{
-    padding: 24,
+    padding: 0,
     display: 'flex',
     flexDirection: 'column',
     flex: 1,
-    marginTop: 24,
+    marginTop: 0,
   },
 
   infoCards: {
