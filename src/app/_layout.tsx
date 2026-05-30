@@ -59,6 +59,13 @@ function MainLayout() {
           headerShown: false
         }}
       />
+
+      <Stack.Screen
+        name="(panel)/profile/PerfilScreen/page"
+        options={{
+          headerShown: false,
+        }}
+      />
       
       <Stack.Screen
         name="(panel)/profile/NovoPacienteScreen/page"

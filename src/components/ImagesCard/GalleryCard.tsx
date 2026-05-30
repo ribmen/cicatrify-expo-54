@@ -5,7 +5,7 @@ import SearchFilterComponent from "./SearchFilter/SearchFilterComponent";
 import ImageCard from "./ImageCard";
 
 interface GalleryCardProps {
-  images: {id: string; image_url: string }[];
+  images: {id: string; image_url: string; isUploading?: boolean }[];
   onImagePress: (id: string) => void;
 }
 
@@ -25,6 +25,7 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ images, onImagePress }) => {
         <ImageCard
           imageUrl={item.image_url}
           imageId={item.id}
+          loading={item.isUploading}
           onPress={() => onImagePress(item.id)}
         />
       )} 

@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from "@/src/contexts/AuthContext";
 import { supabase } from "@/src/lib/supabase";
-import { Text, StyleSheet, Button, Alert, View, FlatList, StatusBar, TouchableOpacity } from "react-native";
+import { Text, StyleSheet, Alert, View, FlatList, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PlusButton from "@/src/components/PlusButton/PlusButton";
 import GenericHeader from "@/src/components/GenericHeader";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { GenericCard } from '@/src/components/GenericCard/Card';
+import Sidebar from '@/src/components/Sidebar/Sidebar';
 
 export default function Profile() {
-  const { setAuth } = useAuth();
+  const { user, setAuth } = useAuth();
   const [loading, setLoading] = useState(true);
   const [patients, setPatients] = useState<any[] | null>([]);
+  const [sidebarVisible, setSidebarVisible] = useState(false);
   
   async function handleSignOut() {
+    setSidebarVisible(false);
     const { error } = await supabase.auth.signOut();
     setAuth(null);
 
@@ -25,6 +28,19 @@ export default function Profile() {
   function handlePress() {
     router.push('/(panel)/profile/NovoPacienteScreen/page')
   };
+
+  function handleOpenSidebar() {
+    setSidebarVisible(true);
+  }
+
+  function handleCloseSidebar() {
+    setSidebarVisible(false);
+  }
+
+  function handleOpenProfile() {
+    setSidebarVisible(false);
+    router.push('/(panel)/profile/PerfilScreen/page');
+  }
 
   function handlePressPaciente(patientId: string) {
       router.push({
@@ -70,14 +86,14 @@ export default function Profile() {
   }, [])
 
   return(
-    <View style={{flexGrow: 1}}>
-      <GenericHeader title="Pacientes" hasArrowBack={false}/>
+    <View style={styles.screen}>
+      <GenericHeader
+        title="Pacientes"
+        hasArrowBack={false}
+        showMenuButton
+        onMenuPress={handleOpenSidebar}
+      />
       <SafeAreaView style={styles.container}>
-
-        <Button
-          title='Deslogar'
-          onPress={handleSignOut}
-        />
 
         <FlatList
           style={styles.patientsFlatList}
@@ -91,17 +107,40 @@ export default function Profile() {
               onPress={() => handlePressPaciente(item.id)}
             />}
           contentContainerStyle={{flexGrow: 1}}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateTitle}>
+                {loading ? 'Carregando pacientes...' : 'Nenhum paciente cadastrado'}
+              </Text>
+              <Text style={styles.emptyStateText}>
+                Use o botão de + para adicionar o primeiro paciente.
+              </Text>
+            </View>
+          }
         />
 
 
         <PlusButton onPress={handlePress}/>
 
       </SafeAreaView>
+
+      <Sidebar
+        visible={sidebarVisible}
+        user={user}
+        onClose={handleCloseSidebar}
+        onProfilePress={handleOpenProfile}
+        onSignOut={handleSignOut}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F7F5FA',
+  },
+
   container:{
     flex: 1,
     marginTop: StatusBar.currentHeight || 0,
@@ -112,5 +151,29 @@ const styles = StyleSheet.create({
     marginTop: 30,
     marginRight: 24,
     marginLeft: 24,
+  },
+
+  emptyState: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingVertical: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  emptyStateTitle: {
+    color: '#4A4063',
+    fontSize: 18,
+    fontFamily: 'Ubuntu-Bold',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+
+  emptyStateText: {
+    color: '#7D7391',
+    fontSize: 14,
+    fontFamily: 'Ubuntu-Regular',
+    textAlign: 'center',
+    lineHeight: 20,
   }
 })

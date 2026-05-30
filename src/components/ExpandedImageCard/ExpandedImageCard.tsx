@@ -1,6 +1,7 @@
 import { 
   Animated, 
   Easing, 
+  Alert,
   KeyboardAvoidingView, 
   Platform, 
   StyleSheet, 
@@ -19,13 +20,14 @@ interface ExpandedImageCardProps {
   image: ImageItem;
   onClose: () => void;
   onSaveComment: (comment: string) => void;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
 }
 
 const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: ExpandedImageCardProps) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.9)).current;
   const [comment, setComment] = useState(image.comment || "");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const getFormattedDate = (dateString: string) => {
     if (!dateString) return "Data não disponível";
@@ -77,6 +79,34 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
     console.log("este foi o comentário: ", comment);
   }
 
+  const handleDelete = async () => {
+    if (isDeleting) return;
+
+    Alert.alert(
+      "Apagar registro",
+      "Tem certeza que deseja apagar esta imagem permanentemente? Esta ação não pode ser desfeita.",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Apagar",
+          style: "destructive",
+          onPress: async () => {
+            setIsDeleting(true);
+
+            try {
+              await onDelete();
+            } finally {
+              setIsDeleting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <Animated.View style={[styles.overlay, {opacity: fadeAnim}]}>
       <KeyboardAvoidingView
@@ -99,7 +129,8 @@ const ExpandedImageCard = ({ image, onClose, onSaveComment, onDelete }: Expanded
             comment={comment}
             setComment={setComment}
             onSave={handleSave}
-            onDelete={onDelete}
+            onDelete={handleDelete}
+            isDeleting={isDeleting}
           />
         </Animated.View>
       </KeyboardAvoidingView>

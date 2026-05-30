@@ -23,11 +23,15 @@ interface IndexedRegion {
   index: number;
 }
 
+interface GalleryImage extends ImageItem {
+  isUploading?: boolean;
+}
+
 export default function ImagesOfPatient() {
   const [loading, setLoading] = useState<boolean>(false);
   const [patientName, setPatientName] = useState<string>("");
   const [patientRegion, setPatientRegion] = useState<string>("");
-  const [images, setImages] = useState<ImageItem[]>([]);
+  const [images, setImages] = useState<GalleryImage[]>([]);
   const [nurseId, setNurseId] = useState('');
   const [openedImageId, setOpenedImageId] = useState<string | null>(null);
 
@@ -63,6 +67,14 @@ export default function ImagesOfPatient() {
       setImages(signedImages);
       console.log("Imagem setada!");
     }
+  }
+
+  function addUploadingImage(image: GalleryImage) {
+    setImages((currentImages) => [image, ...currentImages.filter((item) => !item.isUploading)]);
+  }
+
+  function removeUploadingImage(imageId: string) {
+    setImages((currentImages) => currentImages.filter((item) => item.id !== imageId));
   }
 
   useEffect(() => {
@@ -101,12 +113,25 @@ function getFormattedDateTimeLocale() {
     if (!result.canceled) {
       const photo = result.assets[0];
 
+      const pendingImageId = `pending-${Date.now()}`;
       const fileName = `${Date.now()}-${photo.fileName || 'image'}.jpg`;
       const filePath = photo.uri;
       const base64 = photo.base64;
       const photoDate = getFormattedDateTimeLocale();
       console.log("DATA DA FOTO: ", photoDate);
       console.log(photo.uri);
+
+      addUploadingImage({
+        id: pendingImageId,
+        patient_id: String(id),
+        region: patientRegion,
+        nurse_id: nurseId,
+        created_at: new Date().toISOString(),
+        comment: '',
+        image_path: fileName,
+        image_url: filePath,
+        isUploading: true,
+      });
 
       const { data, error: uploadError } = await supabase.storage
         .from('cicatrify-images')
@@ -117,6 +142,7 @@ function getFormattedDateTimeLocale() {
 
         if (uploadError) {
           console.error('Erro ao fazer upload no storage: ', uploadError);
+          removeUploadingImage(pendingImageId);
           return
         }
 
@@ -135,6 +161,7 @@ function getFormattedDateTimeLocale() {
 
         if (insertError) {
           console.error('Erro ao salvar no banco: ', insertError);
+          removeUploadingImage(pendingImageId);
         } else {
           console.log('Imagem salva com sucesso');
           fetchImages();
@@ -199,48 +226,33 @@ function getFormattedDateTimeLocale() {
   async function handleDeleteImage() {
     if (!openedImage) return;
 
-    Alert.alert(
-      "Apagar registro",
-      "Tem certeza que deseja apagar esta imagem permanentemente? Esta ação não pode ser desfeita.",
-      [
-        {
-          text: "Cancelar",
-          style: "cancel"
-        },
-        {
-          text: "Apagar",
-          onPress: async () => {
-            try {
-              const { error: storageError } = await supabase
-                .storage
-                .from('cicatrify-images')
-                .remove([openedImage.image_path]);
+    try {
+      const { error: storageError } = await supabase
+        .storage
+        .from('cicatrify-images')
+        .remove([openedImage.image_path]);
 
-              if (storageError) {
-                throw storageError;
-              }
+      if (storageError) {
+        throw storageError;
+      }
 
-              const { error: dbError } = await supabase
-                .from('region_images')
-                .delete()
-                .eq('id', openedImage.id);
-              
-                if (dbError) {
-                  throw dbError;
-                }
+      const { error: dbError } = await supabase
+        .from('region_images')
+        .delete()
+        .eq('id', openedImage.id);
+      
+      if (dbError) {
+        throw dbError;
+      }
 
-                Alert.alert("Sucesso", "A imagem foi apagada.");
-                setOpenedImageId(null);
-                await fetchImages();
-              } catch (error) {
-                console.error("Erro ao apagar imagem:", error);
-                Alert.alert("Erro", "Não foi possível apagar a imagem.");
-              }
-          },
-          style: "destructive"
-        }
-      ]
-    );
+      Alert.alert("Sucesso", "A imagem foi apagada.");
+      setOpenedImageId(null);
+      await fetchImages();
+    } catch (error) {
+      console.error("Erro ao apagar imagem:", error);
+      Alert.alert("Erro", "Não foi possível apagar a imagem.");
+      throw error;
+    }
   }
 
     useEffect(() => {

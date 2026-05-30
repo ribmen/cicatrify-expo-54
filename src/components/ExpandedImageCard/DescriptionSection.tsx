@@ -3,7 +3,7 @@ import { Ubuntu } from "@/src/constants/fonts";
 import globalStyles from "@/src/constants/globalStyles";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { View, StyleSheet, Text, TouchableOpacity, TextInput } from "react-native"
+import { ActivityIndicator, View, StyleSheet, Text, TouchableOpacity, TextInput } from "react-native"
 
 interface DescriptionSectionProps {
   photoDate: string;
@@ -11,9 +11,10 @@ interface DescriptionSectionProps {
   setComment: (text: string) => void;
   onSave: () => void;
   onDelete: () => void;
+  isDeleting?: boolean;
 }
 
-export const DescriptionSection = ({photoDate, comment, setComment, onSave, onDelete}: DescriptionSectionProps) => {
+export const DescriptionSection = ({photoDate, comment, setComment, onSave, onDelete, isDeleting = false}: DescriptionSectionProps) => {
   const [isEditing, setIsEditing] = useState(!comment);
   const textInputRef = useRef<TextInput>(null);
 
@@ -34,8 +35,12 @@ export const DescriptionSection = ({photoDate, comment, setComment, onSave, onDe
           <Text style={styles.label}>Data</Text>
           <Text style={styles.date}>{photoDate}</Text>
         </View>
-        <TouchableOpacity style={styles.trashButton} onPress={onDelete}>
-          <Ionicons name="trash" size={20} color={colors.white} />
+        <TouchableOpacity style={styles.trashButton} onPress={onDelete} disabled={isDeleting}>
+          {isDeleting ? (
+            <ActivityIndicator size="small" color={colors.white} />
+          ) : (
+            <Ionicons name="trash" size={20} color={colors.white} />
+          )}
         </TouchableOpacity>
 
       </View>
