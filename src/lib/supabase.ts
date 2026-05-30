@@ -2,10 +2,10 @@ import { AppState } from 'react-native'
 import 'react-native-url-polyfill/auto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createClient } from '@supabase/supabase-js'
-import { API_KEY, SUPABASE_URL } from '@/src/constants/supabase'
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/src/constants/supabase'
 
 const supabaseUrl = SUPABASE_URL
-const supabaseAnonKey = API_KEY
+const supabaseAnonKey = SUPABASE_ANON_KEY
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {

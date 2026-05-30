@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View } from "react-native"
+import { BUILDER_FALLBACK_IMAGE_URL } from "@/src/constants/env"
 
 interface ImageSectionProps {
   image: string;
@@ -16,9 +17,7 @@ export const ImageSection = ({image}: ImageSectionProps) => {
           />
         : 
           <Image
-            source={{uri:
-              "https://cdn.builder.io/api/v1/image/assets/TEMP/8f80f1478b44615b752d106008ae1efaa2e0587c?placeholderIfAbsent=true&apiKey=821418cb2ac14e9da485fa0fb89cca5b"
-            }}
+            source={{uri: BUILDER_FALLBACK_IMAGE_URL}}
             style={styles.image}
             resizeMode="contain"
           />

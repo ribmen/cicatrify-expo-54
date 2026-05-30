@@ -102,10 +102,9 @@ export default function NovoPacienteCard() {
   const formatDateSupabase = (birthdate: string) => {
     const day = birthdate.slice(0, 2);
     const month = birthdate.slice(3, 5);
-    const year = birthdate.slice(6, (birthdate.length));
+    const year = birthdate.slice(6, birthdate.length);
 
-    birthdate = (month + '-' + day + '-' + year);
-    return birthdate;
+    return `${year}-${month}-${day}`;
   }
 
 
@@ -120,6 +119,7 @@ export default function NovoPacienteCard() {
           display="spinner"
           value={date}
           onChange={onChangeDatePicker}
+          locale="pt-BR"
           style={styles.datePicker}
           maximumDate={new Date('2025-1-1')}
         />

@@ -1,2 +1,1 @@
-export const SUPABASE_URL = "https://icznedlmrffafnopqqgm.supabase.co"
-export const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljem5lZGxtcmZmYWZub3BxcWdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwNTQyNTYsImV4cCI6MjA5NDYzMDI1Nn0.Zgcql5AazhWPHnsOZEm4-5hCfFMFfE27SBO2sCMcWTU"
+export { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";

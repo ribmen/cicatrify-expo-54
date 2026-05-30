@@ -57,7 +57,7 @@ export default function LoginCard() {
         <Text style={styles.headerSubtitle}>Por favor, faça login para continuar</Text>
       </View>
 
-      <InputField label="Usuário" value={email} onChangeText={setEmail} />
+      <InputField label="Usuário" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
       <InputField label="Senha" value={password} onChangeText={setPassword} secureTextEntry />
 
       <LoginButton onPress={handleSignIn} loading={loading} />

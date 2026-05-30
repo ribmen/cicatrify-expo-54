@@ -8,13 +8,30 @@ interface PatientCardProps {
   patientDatebirth: string;
 }
 
+const formatBrazilianDate = (dateValue: string) => {
+  if (!dateValue) return dateValue;
+
+  if (dateValue.includes("/")) {
+    return dateValue;
+  }
+
+  const normalizedDate = dateValue.split("T")[0];
+  const [year, month, day] = normalizedDate.split("-");
+
+  if (!year || !month || !day) {
+    return dateValue;
+  }
+
+  return `${day}/${month}/${year}`;
+};
+
 export const PatientCard: React.FC<PatientCardProps> = ({patientName, patientDatebirth}) => {
   return (
     <View style={styles.container}>
 
     <View style={styles.cardContainer}>
       <TextInfo label="Nome do paciente" info={patientName}/>
-      <TextInfo label="Data de nascimento" info={patientDatebirth}/>
+      <TextInfo label="Data de nascimento" info={formatBrazilianDate(patientDatebirth)}/>
     </View>
     <BackgroundShapes/>
     </View>
