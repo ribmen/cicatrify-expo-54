@@ -4,17 +4,20 @@ import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import  globalStyles from '@/src/constants/globalStyles'
 import FontLoader from "@/src/components/FontLoader";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // verify is user isLogged
 // give access to components to know isLogged
 
 export default function RootLayout() {
   return (
-    <FontLoader>
-    <AuthProvider>
-      <MainLayout/>
-    </AuthProvider>
-    </FontLoader>
+    <SafeAreaProvider>
+      <FontLoader>
+        <AuthProvider>
+          <MainLayout/>
+        </AuthProvider>
+      </FontLoader>
+    </SafeAreaProvider>
   )
 }
 

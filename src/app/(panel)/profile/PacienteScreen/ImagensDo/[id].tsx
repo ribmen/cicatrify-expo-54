@@ -8,7 +8,8 @@ import PlusButton from "@/src/components/PlusButton/PlusButton";
 import { supabase } from "@/src/lib/supabase";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, SafeAreaView, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ImageItem } from '@/src/utils/image';
 import ExpandedImageCard from '@/src/components/ExpandedImageCard/ExpandedImageCard';
 

@@ -6,11 +6,11 @@ import {
   Dimensions,
   Modal,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import colors from '@/src/constants/colors';
 import { Ubuntu } from '@/src/constants/fonts';
 
@@ -68,15 +68,19 @@ export default function Sidebar({ visible, user, onClose, onProfilePress, onSign
 
         <Animated.View style={[styles.panel, { width: panelWidth, transform: [{ translateX }] }]}>
           <SafeAreaView style={styles.safeArea}>
-            <View style={styles.topAccent} />
-            <View style={styles.decorativeCircleOne} />
-            <View style={styles.decorativeCircleTwo} />
+            <View style={styles.headerArt}>
+              <View style={styles.topAccent} />
+              <View style={styles.decorativeCircleOne} />
+              <View style={styles.decorativeCircleTwo} />
+
+              <View style={styles.avatarHolder}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{initials}</Text>
+                </View>
+              </View>
+            </View>
 
             <View style={styles.userBlock}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-
               <Text style={styles.sectionLabel}>Minha conta</Text>
               <Text style={styles.userName}>{displayName}</Text>
               <Text style={styles.userEmail}>{user?.email || 'Nenhum email vinculado'}</Text>
@@ -145,21 +149,34 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
   },
 
-  topAccent: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+  headerArt: {
     height: 140,
-    backgroundColor: '#F6F1FB',
+    marginHorizontal: -24,
+    overflow: 'hidden',
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
+  },
+
+  avatarHolder: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  topAccent: {
+    position: 'absolute',
+    inset: 0,
+    backgroundColor: '#F6F1FB',
   },
 
   decorativeCircleOne: {
     position: 'absolute',
     top: 42,
-    right: -24,
+    right: 12,
     width: 110,
     height: 110,
     borderRadius: 55,
@@ -177,10 +194,10 @@ const styles = StyleSheet.create({
   },
 
   userBlock: {
-    paddingTop: 30,
+    marginTop: 18,
+    paddingTop: 8,
     paddingBottom: 24,
     paddingHorizontal: 10,
-    marginTop: 18,
   },
 
   avatar: {

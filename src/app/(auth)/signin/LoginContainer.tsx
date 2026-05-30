@@ -3,7 +3,6 @@ import {
   View, 
   StyleSheet, 
   KeyboardAvoidingView, 
-  SafeAreaView, 
   Platform, 
   ScrollView 
 } from "react-native";
